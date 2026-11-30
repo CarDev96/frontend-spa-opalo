@@ -432,7 +432,9 @@
                   Tiempos de Entrega de Resultados
                 </span>
                 <p class="text-caption text-slate-600 mb-0">
-                  Entrega en <strong>5 días hábiles</strong> • Pruebas de polígrafo en <strong>3 días hábiles</strong>.
+                  Entrega en <strong>5 días hábiles posteriores a la evaluación,
+                  una vez recibidas las pruebas psicométricas</strong>.
+                  Pruebas de polígrafo en <strong>3 días hábiles</strong>.
                 </p>
               </div>
             </div>

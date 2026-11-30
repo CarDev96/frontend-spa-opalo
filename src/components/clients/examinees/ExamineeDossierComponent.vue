@@ -521,7 +521,20 @@
                 <div class="slot-hint text-caption text-grey mb-3 text-truncate" :title="test.description">
                   {{ test.description || 'Formato resuelto por el aspirante.' }}
                 </div>
+                <div
+                  v-if="test.uploaded_at || test.created_at"
+                  class="text-caption text-slate-600 mb-3"
+                >
+                  <strong>
+                    {{ test.uploaded_at ? 'Última carga:' : 'Registro inicial:' }}
+                  </strong>
 
+                  {{ formatPsychometricDate(test.uploaded_at || test.created_at) }}
+
+                  <div v-if="!test.uploaded_at" class="text-grey">
+                    La fecha del archivo actual no está confirmada.
+                  </div>
+                </div>
                 <!-- Preview del archivo -->
                 <div v-if="test.file_url" class="preview-container mb-3">
                   <div
@@ -696,7 +709,21 @@ export default {
         this.loadingPsychometrics = false;
       }
     },
+    formatPsychometricDate(value) {
+      if (!value) return 'No disponible';
 
+      const date = new Date(value);
+
+      if (Number.isNaN(date.getTime())) {
+        return 'No disponible';
+      }
+
+      return new Intl.DateTimeFormat('es-MX', {
+        dateStyle: 'medium',
+        timeStyle: 'short',
+        timeZone: 'America/Mexico_City',
+      }).format(date);
+    },
     isPdf(doc) {
       if (!doc) return false;
       if (doc.mime_type && doc.mime_type.includes('pdf')) return true;
