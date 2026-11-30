@@ -18,15 +18,8 @@
         <v-chip size="small" color="rgba(255,255,255,0.16)" class="text-white font-weight-bold">
           {{ dossiers.length }} Evaluados
         </v-chip>
-        <v-btn
-          variant="flat"
-          size="small"
-          color="#ffffff"
-          prepend-icon="mdi-refresh"
-          class="text-none font-weight-bold reload-btn"
-          :loading="loading"
-          @click="fetchDossiers"
-        >
+        <v-btn variant="flat" size="small" color="#ffffff" prepend-icon="mdi-refresh"
+          class="text-none font-weight-bold reload-btn" :loading="loading" @click="fetchDossiers">
           Recargar
         </v-btn>
       </div>
@@ -36,32 +29,17 @@
     <div class="table-toolbar px-6 py-3 bg-slate-50">
       <v-row dense align="center">
         <v-col cols="12" sm="8" md="5">
-          <v-text-field
-            v-model="search"
-            placeholder="Buscar por evaluado, CURP o empresa..."
-            prepend-inner-icon="mdi-magnify"
-            variant="outlined"
-            density="compact"
-            hide-details
-            clearable
-            rounded="lg"
-            bg-color="#ffffff"
-            color="#07254A"
-          ></v-text-field>
+          <v-text-field v-model="search" placeholder="Buscar por evaluado, CURP o empresa..."
+            prepend-inner-icon="mdi-magnify" variant="outlined" density="compact" hide-details clearable rounded="lg"
+            bg-color="#ffffff" color="#07254A"></v-text-field>
         </v-col>
       </v-row>
     </div>
 
     <!-- Tabla -->
     <v-card-text class="pa-0">
-      <v-data-table
-        :headers="headers"
-        :items="dossiers"
-        :search="search"
-        :loading="loading"
-        hover
-        density="comfortable"
-      >
+      <v-data-table :headers="headers" :items="dossiers" :search="search" :loading="loading" hover
+        density="comfortable">
         <template v-slot:item="{ item }">
           <tr>
             <td class="py-3">
@@ -77,33 +55,32 @@
 
             <!-- Estatus del Evaluado -->
             <td class="text-center">
-              <v-chip
-                size="small"
-                :color="getExamineeStatusBadge(item.status).color"
-                variant="tonal"
-                class="font-weight-bold"
-              >
+              <v-chip size="small" :color="getExamineeStatusBadge(item.status).color" variant="tonal"
+                class="font-weight-bold">
                 {{ getExamineeStatusBadge(item.status).label }}
               </v-chip>
             </td>
 
             <!-- Contador de Documentación Total -->
             <td class="text-center">
-              <v-chip size="small" :color="getDocumentsBadgeColor(item.documents)" variant="flat" class="font-weight-bold text-white">
+              <v-chip size="small" :color="getDocumentsBadgeColor(item.documents)" variant="flat"
+                class="font-weight-bold text-white">
                 {{ item.documents?.length || 0 }} Docs
               </v-chip>
             </td>
 
             <!-- Contador de Pruebas Psicométricas -->
             <td class="text-center">
-              <v-chip size="small" :color="getPsychometricsBadgeColor(getPsychometrics(item))" variant="flat" class="font-weight-bold text-white">
+              <v-chip size="small" :color="getPsychometricsBadgeColor(getPsychometrics(item))" variant="flat"
+                class="font-weight-bold text-white">
                 {{ getPsychometrics(item).length }} Psicométricas
               </v-chip>
             </td>
 
             <!-- Contador de Referencias -->
             <td class="text-center">
-              <v-chip size="small" :color="item.references?.length === 3 ? 'success' : 'warning'" variant="flat" class="font-weight-bold text-white">
+              <v-chip size="small" :color="item.references?.length === 3 ? 'success' : 'warning'" variant="flat"
+                class="font-weight-bold text-white">
                 {{ item.references?.length || 0 }} / 3 Refs
               </v-chip>
             </td>
@@ -112,57 +89,29 @@
             <td class="text-end pr-4">
               <div class="d-flex align-center justify-end gap-2">
                 <!-- Botón Recordatorio si faltan docs o referencias -->
-                <v-tooltip v-if="isDossierIncomplete(item)" text="Enviar recordatorio por correo al cliente" location="top">
+                <v-tooltip v-if="isDossierIncomplete(item)" text="Enviar recordatorio por correo al cliente"
+                  location="top">
                   <template v-slot:activator="{ props }">
-                    <v-btn
-                      v-bind="props"
-                      size="small"
-                      variant="tonal"
-                      color="#D97706"
-                      rounded="lg"
-                      prepend-icon="mdi-email-alert-outline"
-                      class="text-none font-weight-bold"
-                      :loading="remindingId === item.id"
-                      @click="sendReminder(item)"
-                    >
+                    <v-btn v-bind="props" size="small" variant="tonal" color="#D97706" rounded="lg"
+                      prepend-icon="mdi-email-alert-outline" class="text-none font-weight-bold"
+                      :loading="remindingId === item.id" @click="sendReminder(item)">
                       Recordar Docs
                     </v-btn>
                   </template>
                 </v-tooltip>
 
-                <v-btn
-                  size="small"
-                  variant="flat"
-                  color="#07254A"
-                  rounded="lg"
-                  prepend-icon="mdi-shield-search"
-                  class="text-none font-weight-bold text-white"
-                  @click="openReview(item)"
-                >
+                <v-btn size="small" variant="flat" color="#07254A" rounded="lg" prepend-icon="mdi-shield-search"
+                  class="text-none font-weight-bold text-white" @click="openReview(item)">
                   Auditar
                 </v-btn>
 
-                <v-btn
-                  v-if="item.status !== 'completed'"
-                  size="small"
-                  variant="flat"
-                  color="#10B981"
-                  rounded="lg"
-                  prepend-icon="mdi-check-decagram"
-                  class="text-none font-weight-bold text-white"
-                  :loading="completingId === item.id"
-                  @click="promptCompleteEvaluation(item)"
-                >
+                <v-btn v-if="item.status !== 'completed'" size="small" variant="flat" color="#10B981" rounded="lg"
+                  prepend-icon="mdi-check-decagram" class="text-none font-weight-bold text-white"
+                  :loading="completingId === item.id" @click="promptCompleteEvaluation(item)">
                   Evaluación Terminada
                 </v-btn>
 
-                <v-chip
-                  v-else
-                  size="small"
-                  color="#059669"
-                  variant="flat"
-                  class="font-weight-bold text-white"
-                >
+                <v-chip v-else size="small" color="#059669" variant="flat" class="font-weight-bold text-white">
                   <v-icon icon="mdi-check-circle" start size="14"></v-icon>
                   Terminada
                 </v-chip>
@@ -201,31 +150,15 @@
           </div>
 
           <div class="d-flex align-center gap-2">
-            <v-btn
-              v-if="isDossierIncomplete(selectedItem)"
-              size="small"
-              variant="flat"
-              color="#F59E0B"
-              rounded="lg"
-              prepend-icon="mdi-email-alert-outline"
-              class="text-none font-weight-bold text-white"
-              :loading="remindingId === selectedItem.id"
-              @click="sendReminder(selectedItem)"
-            >
+            <v-btn v-if="isDossierIncomplete(selectedItem)" size="small" variant="flat" color="#F59E0B" rounded="lg"
+              prepend-icon="mdi-email-alert-outline" class="text-none font-weight-bold text-white"
+              :loading="remindingId === selectedItem.id" @click="sendReminder(selectedItem)">
               Enviar Recordatorio Docs
             </v-btn>
 
-            <v-btn
-              v-if="selectedItem.status !== 'completed'"
-              size="small"
-              variant="flat"
-              color="#10B981"
-              rounded="lg"
-              prepend-icon="mdi-check-decagram"
-              class="text-none font-weight-bold text-white"
-              :loading="completingId === selectedItem.id"
-              @click="promptCompleteEvaluation(selectedItem)"
-            >
+            <v-btn v-if="selectedItem.status !== 'completed'" size="small" variant="flat" color="#10B981" rounded="lg"
+              prepend-icon="mdi-check-decagram" class="text-none font-weight-bold text-white"
+              :loading="completingId === selectedItem.id" @click="promptCompleteEvaluation(selectedItem)">
               Marcar Evaluación Terminada
             </v-btn>
             <v-chip v-else size="small" color="#10B981" variant="flat" class="text-white font-weight-bold">
@@ -252,55 +185,39 @@
                   <span class="font-weight-bold text-caption text-slate-800 text-truncate" :title="slot.title">
                     {{ slot.title }}
                   </span>
-                  <v-chip
-                    size="x-small"
-                    :color="getStatusColor(getDocument(slot.type)?.status)"
-                    variant="flat"
-                    class="font-weight-bold text-white status-chip"
-                  >
+                  <v-chip size="x-small" :color="getStatusColor(getDocument(slot.type)?.status)" variant="flat"
+                    class="font-weight-bold text-white status-chip">
                     {{ formatStatus(getDocument(slot.type)?.status) }}
                   </v-chip>
                 </div>
 
-                <div v-if="getDocument(slot.type)?.file_url" class="img-box mb-2 cursor-pointer" @click="openFile(getDocument(slot.type).file_url)">
-                  <div v-if="isPdf(getDocument(slot.type))" class="pa-3 text-center bg-white d-flex flex-column align-center justify-center pdf-box">
+                <div v-if="getDocument(slot.type)?.file_url" class="img-box mb-2 cursor-pointer"
+                  @click="openFile(getDocument(slot.type).file_url)">
+                  <div v-if="isPdf(getDocument(slot.type))"
+                    class="pa-3 text-center bg-white d-flex flex-column align-center justify-center pdf-box">
                     <v-icon icon="mdi-file-pdf-box" color="#EF4444" size="36"></v-icon>
                     <span class="text-caption text-primary font-weight-bold mt-1">Abrir PDF</span>
                   </div>
-                  <v-img v-else :src="getDocument(slot.type).file_url" aspect-ratio="1.3" cover class="rounded-lg"></v-img>
+                  <v-img v-else :src="getDocument(slot.type).file_url" aspect-ratio="1.3" cover
+                    class="rounded-lg"></v-img>
                 </div>
                 <div v-else class="empty-img-box mb-2 d-flex align-center justify-center text-caption text-grey">
                   Sin subir
                 </div>
 
-                <v-alert
-                  v-if="getDocument(slot.type)?.status === 'rejected'"
-                  type="error"
-                  density="compact"
-                  variant="tonal"
-                  class="mb-2 text-caption pa-1"
-                >
+                <v-alert v-if="getDocument(slot.type)?.status === 'rejected'" type="error" density="compact"
+                  variant="tonal" class="mb-2 text-caption pa-1">
                   <strong>Rechazo:</strong> {{ getDocument(slot.type).rejection_reason }}
                 </v-alert>
 
                 <div v-if="getDocument(slot.type)" class="d-flex gap-1 justify-center mt-2">
-                  <v-btn
-                    size="x-small"
-                    variant="flat"
-                    color="success"
-                    class="font-weight-bold"
+                  <v-btn size="x-small" variant="flat" color="success" class="font-weight-bold"
                     :disabled="getDocument(slot.type).status === 'approved'"
-                    @click="approveDoc(getDocument(slot.type))"
-                  >
+                    @click="approveDoc(getDocument(slot.type))">
                     Aprobar
                   </v-btn>
-                  <v-btn
-                    size="x-small"
-                    variant="flat"
-                    color="error"
-                    class="font-weight-bold"
-                    @click="promptReject(getDocument(slot.type), 'doc')"
-                  >
+                  <v-btn size="x-small" variant="flat" color="error" class="font-weight-bold"
+                    @click="promptReject(getDocument(slot.type), 'doc')">
                     Rechazar
                   </v-btn>
                 </div>
@@ -314,86 +231,53 @@
               <h4 class="text-subtitle-2 font-weight-bold text-slate-900 mb-0">
                 2. Cartas Laborales y de Recomendación
               </h4>
-              <v-chip
-                size="x-small"
-                :color="getLaborLetters(selectedItem).length >= 2 ? 'success' : 'error'"
-                variant="flat"
-                class="font-weight-bold text-white"
-              >
+              <v-chip size="x-small" :color="getLaborLetters(selectedItem).length >= 2 ? 'success' : 'error'"
+                variant="flat" class="font-weight-bold text-white">
                 {{ getLaborLetters(selectedItem).length }} subida(s) (Mínimo 2)
               </v-chip>
             </div>
           </div>
 
           <v-row dense class="mb-5">
-            <v-col
-              v-if="getLaborLetters(selectedItem).length === 0"
-              cols="12"
-              class="text-caption text-grey py-3 text-center"
-            >
+            <v-col v-if="getLaborLetters(selectedItem).length === 0" cols="12"
+              class="text-caption text-grey py-3 text-center">
               No se han subido cartas laborales para este candidato.
             </v-col>
-            <v-col
-              v-else
-              cols="12"
-              sm="6"
-              md="4"
-              lg="3"
-              v-for="(letter, index) in getLaborLetters(selectedItem)"
-              :key="letter.id"
-              class="pa-2"
-            >
+            <v-col v-else cols="12" sm="6" md="4" lg="3" v-for="(letter, index) in getLaborLetters(selectedItem)"
+              :key="letter.id" class="pa-2">
               <v-card flat class="slot-audit-card pa-3">
                 <div class="d-flex align-center justify-space-between mb-2">
-                  <span class="font-weight-bold text-caption text-slate-800 text-truncate" :title="letter.original_name">
+                  <span class="font-weight-bold text-caption text-slate-800 text-truncate"
+                    :title="letter.original_name">
                     Carta #{{ index + 1 }}
                   </span>
-                  <v-chip
-                    size="x-small"
-                    :color="getStatusColor(letter.status)"
-                    variant="flat"
-                    class="font-weight-bold text-white status-chip"
-                  >
+                  <v-chip size="x-small" :color="getStatusColor(letter.status)" variant="flat"
+                    class="font-weight-bold text-white status-chip">
                     {{ formatStatus(letter.status) }}
                   </v-chip>
                 </div>
 
                 <div class="img-box mb-2 cursor-pointer" @click="openFile(letter.file_url)">
-                  <div v-if="isPdf(letter)" class="pa-3 text-center bg-white d-flex flex-column align-center justify-center pdf-box">
+                  <div v-if="isPdf(letter)"
+                    class="pa-3 text-center bg-white d-flex flex-column align-center justify-center pdf-box">
                     <v-icon icon="mdi-file-pdf-box" color="#EF4444" size="36"></v-icon>
                     <span class="text-caption text-primary font-weight-bold mt-1">Abrir Carta</span>
                   </div>
                   <v-img v-else :src="letter.file_url" aspect-ratio="1.3" cover class="rounded-lg"></v-img>
                 </div>
 
-                <v-alert
-                  v-if="letter.status === 'rejected'"
-                  type="error"
-                  density="compact"
-                  variant="tonal"
-                  class="mb-2 text-caption pa-1"
-                >
+                <v-alert v-if="letter.status === 'rejected'" type="error" density="compact" variant="tonal"
+                  class="mb-2 text-caption pa-1">
                   <strong>Rechazo:</strong> {{ letter.rejection_reason }}
                 </v-alert>
 
                 <div class="d-flex gap-1 justify-center mt-2">
-                  <v-btn
-                    size="x-small"
-                    variant="flat"
-                    color="success"
-                    class="font-weight-bold"
-                    :disabled="letter.status === 'approved'"
-                    @click="approveDoc(letter)"
-                  >
+                  <v-btn size="x-small" variant="flat" color="success" class="font-weight-bold"
+                    :disabled="letter.status === 'approved'" @click="approveDoc(letter)">
                     Aprobar
                   </v-btn>
-                  <v-btn
-                    size="x-small"
-                    variant="flat"
-                    color="error"
-                    class="font-weight-bold"
-                    @click="promptReject(letter, 'doc')"
-                  >
+                  <v-btn size="x-small" variant="flat" color="error" class="font-weight-bold"
+                    @click="promptReject(letter, 'doc')">
                     Rechazar
                   </v-btn>
                 </div>
@@ -414,51 +298,33 @@
               <v-card flat class="slot-audit-card pa-3">
                 <div class="d-flex align-center justify-space-between mb-2">
                   <span class="font-weight-bold text-caption text-slate-800">{{ slot.title }}</span>
-                  <v-chip
-                    size="x-small"
-                    :color="getStatusColor(getDocument(slot.type)?.status)"
-                    variant="flat"
-                    class="font-weight-bold text-white status-chip"
-                  >
+                  <v-chip size="x-small" :color="getStatusColor(getDocument(slot.type)?.status)" variant="flat"
+                    class="font-weight-bold text-white status-chip">
                     {{ formatStatus(getDocument(slot.type)?.status) }}
                   </v-chip>
                 </div>
 
-                <div v-if="getDocument(slot.type)?.file_url" class="img-box mb-2 cursor-pointer" @click="openFile(getDocument(slot.type).file_url)">
+                <div v-if="getDocument(slot.type)?.file_url" class="img-box mb-2 cursor-pointer"
+                  @click="openFile(getDocument(slot.type).file_url)">
                   <v-img :src="getDocument(slot.type).file_url" aspect-ratio="1.2" cover class="rounded-lg"></v-img>
                 </div>
                 <div v-else class="empty-img-box mb-2 d-flex align-center justify-center text-caption text-grey">
                   Sin subir
                 </div>
 
-                <v-alert
-                  v-if="getDocument(slot.type)?.status === 'rejected'"
-                  type="error"
-                  density="compact"
-                  variant="tonal"
-                  class="mb-2 text-caption pa-1"
-                >
+                <v-alert v-if="getDocument(slot.type)?.status === 'rejected'" type="error" density="compact"
+                  variant="tonal" class="mb-2 text-caption pa-1">
                   <strong>Rechazo:</strong> {{ getDocument(slot.type).rejection_reason }}
                 </v-alert>
 
                 <div v-if="getDocument(slot.type)" class="d-flex gap-1 justify-center mt-2">
-                  <v-btn
-                    size="x-small"
-                    variant="flat"
-                    color="success"
-                    class="font-weight-bold"
+                  <v-btn size="x-small" variant="flat" color="success" class="font-weight-bold"
                     :disabled="getDocument(slot.type).status === 'approved'"
-                    @click="approveDoc(getDocument(slot.type))"
-                  >
+                    @click="approveDoc(getDocument(slot.type))">
                     Aprobar
                   </v-btn>
-                  <v-btn
-                    size="x-small"
-                    variant="flat"
-                    color="error"
-                    class="font-weight-bold"
-                    @click="promptReject(getDocument(slot.type), 'doc')"
-                  >
+                  <v-btn size="x-small" variant="flat" color="error" class="font-weight-bold"
+                    @click="promptReject(getDocument(slot.type), 'doc')">
                     Rechazar
                   </v-btn>
                 </div>
@@ -475,11 +341,8 @@
           </div>
 
           <v-row dense class="mb-5">
-            <v-col
-              v-if="!selectedItem.references || selectedItem.references.length === 0"
-              cols="12"
-              class="text-caption text-grey py-3 text-center"
-            >
+            <v-col v-if="!selectedItem.references || selectedItem.references.length === 0" cols="12"
+              class="text-caption text-grey py-3 text-center">
               No se han registrado referencias personales para este candidato.
             </v-col>
             <v-col v-else cols="12" md="4" v-for="(ref, i) in selectedItem.references" :key="i" class="pa-2">
@@ -493,27 +356,20 @@
                 <div class="text-caption text-slate-600 mb-2">
                   <strong>Ocupación:</strong> {{ ref.occupation || 'N/A' }}
                 </div>
-                <v-btn
-                  size="x-small"
-                  variant="tonal"
-                  color="#25D366"
-                  prepend-icon="mdi-phone"
-                  block
-                  class="font-weight-bold"
-                  :href="'tel:' + ref.phone"
-                >
+                <v-btn size="x-small" variant="tonal" color="#25D366" prepend-icon="mdi-phone" block
+                  class="font-weight-bold" :href="'tel:' + ref.phone">
                   Llamar: {{ ref.phone }}
                 </v-btn>
               </v-card>
             </v-col>
           </v-row>
-
           <!-- 5. PRUEBAS PSICOMÉTRICAS -->
           <div class="d-flex align-center justify-space-between mb-3 border-bottom pb-2">
             <div class="d-flex align-center gap-2">
               <h4 class="text-subtitle-2 font-weight-bold text-slate-900 mb-0">
                 5. Pruebas Psicométricas Contestadas
               </h4>
+
               <v-chip
                 size="x-small"
                 color="#07254A"
@@ -525,29 +381,58 @@
             </div>
           </div>
 
+          <div
+            v-if="isAdmin ? loadingPsychometricCatalog : false"
+            class="text-caption text-grey mb-3"
+          >
+            Cargando catálogo de pruebas...
+          </div>
+
+          <v-alert
+            v-else-if="isAdmin ? psychometricCatalogError : false"
+            type="error"
+            density="compact"
+            class="mb-3"
+          >
+            No fue posible cargar el catálogo. Vuelve a abrir el expediente para
+            intentarlo nuevamente.
+          </v-alert>
+
+          <p v-if="isAdmin" class="text-caption text-grey mb-2">
+            PDF, imagen o Word. Tamaño máximo: 20 MB.
+          </p>
+
           <v-row dense>
             <v-col
-              v-if="getPsychometrics(selectedItem).length === 0"
+              v-if="displayPsychometrics.length === 0 ? !loadingPsychometricCatalog : false"
               cols="12"
               class="text-caption text-grey py-3 text-center"
             >
-              No se han cargado pruebas psicométricas contestadas para este candidato.
+              {{
+                isAdmin
+                  ? 'No hay pruebas disponibles para este candidato.'
+                  : 'No se han cargado pruebas psicométricas contestadas para este candidato.'
+              }}
             </v-col>
+
             <v-col
-              v-else
+              v-for="test in displayPsychometrics"
+              :key="test.catalogId || test.id"
               cols="12"
               sm="6"
               md="4"
               lg="3"
-              v-for="test in getPsychometrics(selectedItem)"
-              :key="test.id"
               class="pa-2"
             >
               <v-card flat class="slot-audit-card pa-3">
                 <div class="d-flex align-center justify-space-between mb-2">
-                  <span class="font-weight-bold text-caption text-slate-800 text-truncate" :title="test.psychometric_test?.name || test.original_name">
-                    {{ test.psychometric_test?.name || 'Prueba Psicométrica' }}
+                  <span
+                    class="font-weight-bold text-caption text-slate-800 text-truncate"
+                    :title="test.psychometric_test?.name || test.name || test.original_name"
+                  >
+                    {{ test.psychometric_test?.name || test.name || 'Prueba Psicométrica' }}
                   </span>
+
                   <v-chip
                     size="x-small"
                     :color="getStatusColor(test.status)"
@@ -558,16 +443,40 @@
                   </v-chip>
                 </div>
 
-                <div class="slot-hint text-caption text-grey mb-2 text-truncate" :title="test.original_name">
-                  {{ test.original_name }}
+                <div
+                  class="slot-hint text-caption text-grey mb-2 text-truncate"
+                  :title="test.original_name"
+                >
+                  {{ test.original_name || test.description || 'Formato resuelto por el aspirante.' }}
                 </div>
 
-                <div v-if="test.file_url" class="img-box mb-2 cursor-pointer" @click="openFile(test.file_url)">
-                  <div v-if="isPdf(test)" class="pa-3 text-center bg-white d-flex flex-column align-center justify-center pdf-box">
-                    <v-icon icon="mdi-file-pdf-box" color="#EF4444" size="36"></v-icon>
-                    <span class="text-caption text-primary font-weight-bold mt-1">Abrir Formato</span>
+                <div
+                  v-if="test.file_url"
+                  class="img-box mb-2 cursor-pointer"
+                  @click="openFile(test.file_url)"
+                >
+                  <div
+                    v-if="isPdf(test) || isWord(test)"
+                    class="pa-3 text-center bg-white d-flex flex-column align-center justify-center pdf-box"
+                  >
+                    <v-icon
+                      :icon="isPdf(test) ? 'mdi-file-pdf-box' : 'mdi-file-word-box'"
+                      :color="isPdf(test) ? '#EF4444' : '#2563EB'"
+                      size="36"
+                    ></v-icon>
+
+                    <span class="text-caption text-primary font-weight-bold mt-1">
+                      Abrir Formato
+                    </span>
                   </div>
-                  <v-img v-else :src="test.file_url" aspect-ratio="1.3" cover class="rounded-lg"></v-img>
+
+                  <v-img
+                    v-else
+                    :src="test.file_url"
+                    aspect-ratio="1.3"
+                    cover
+                    class="rounded-lg"
+                  ></v-img>
                 </div>
 
                 <v-alert
@@ -580,7 +489,7 @@
                   <strong>Rechazo:</strong> {{ test.rejection_reason }}
                 </v-alert>
 
-                <div class="d-flex gap-1 justify-center mt-2">
+                <div v-if="test.id" class="d-flex gap-1 justify-center mt-2">
                   <v-btn
                     size="x-small"
                     variant="flat"
@@ -592,6 +501,7 @@
                   >
                     Aprobar
                   </v-btn>
+
                   <v-btn
                     size="x-small"
                     variant="flat"
@@ -601,6 +511,31 @@
                     @click="promptReject(test, 'psychometric')"
                   >
                     Rechazar
+                  </v-btn>
+                </div>
+
+                <div v-if="isAdmin ? test.catalogId : false" class="mt-3">
+                  <input
+                    :id="'psychometric-file-' + test.catalogId"
+                    type="file"
+                    class="d-none"
+                    accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx"
+                    @change="uploadPsychometricTest($event, test)"
+                  />
+
+                  <v-btn
+                    tag="label"
+                    :for="'psychometric-file-' + test.catalogId"
+                    block
+                    variant="outlined"
+                    size="small"
+                    color="#07254A"
+                    class="text-none font-weight-bold"
+                    :prepend-icon="test.id ? 'mdi-file-replace-outline' : 'mdi-file-upload-outline'"
+                    :loading="uploadingPsychometricId === test.catalogId"
+                    :disabled="!!uploadingPsychometricId"
+                  >
+                    {{ test.id ? 'Reemplazar Archivo' : 'Cargar Documento' }}
                   </v-btn>
                 </div>
               </v-card>
@@ -621,22 +556,18 @@
             ¿Marcar Evaluación Terminada?
           </h4>
           <p class="text-body-2 text-slate-600 mb-3" v-if="candidateToComplete">
-            Se registrará el cierre oficial del proceso para <strong>{{ candidateToComplete.full_name }}</strong> y se detendrá el contador de tiempo de certificación.
+            Se registrará el cierre oficial del proceso para <strong>{{ candidateToComplete.full_name }}</strong> y se
+            detendrá el contador de tiempo de certificación.
           </p>
         </div>
 
         <div class="d-flex justify-center gap-2 mt-2">
-          <v-btn variant="outlined" color="grey" class="text-none font-weight-bold px-5" rounded="lg" @click="completeDialog = false">
+          <v-btn variant="outlined" color="grey" class="text-none font-weight-bold px-5" rounded="lg"
+            @click="completeDialog = false">
             Cancelar
           </v-btn>
-          <v-btn
-            variant="flat"
-            color="#10B981"
-            class="text-none font-weight-bold text-white px-5"
-            rounded="lg"
-            :loading="completingId === candidateToComplete?.id"
-            @click="confirmCompleteEvaluation"
-          >
+          <v-btn variant="flat" color="#10B981" class="text-none font-weight-bold text-white px-5" rounded="lg"
+            :loading="completingId === candidateToComplete?.id" @click="confirmCompleteEvaluation">
             Sí, Confirmar Cierre
           </v-btn>
         </div>
@@ -653,21 +584,16 @@
           Ingresa el motivo puntual. Se notificará por correo al cliente para que vuelva a subir el formato corregido.
         </p>
 
-        <v-textarea
-          v-model="rejectionReason"
-          placeholder="Ej. Respuestas incompletas / Ilegible / Falta firma."
-          variant="outlined"
-          density="comfortable"
-          rounded="lg"
-          rows="3"
-          color="#07254A"
-        ></v-textarea>
+        <v-textarea v-model="rejectionReason" placeholder="Ej. Respuestas incompletas / Ilegible / Falta firma."
+          variant="outlined" density="comfortable" rounded="lg" rows="3" color="#07254A"></v-textarea>
 
         <div class="d-flex justify-end gap-2 mt-3">
-          <v-btn variant="outlined" color="grey" size="small" class="text-none font-weight-bold" @click="rejectDialog = false" :disabled="submittingReject">
+          <v-btn variant="outlined" color="grey" size="small" class="text-none font-weight-bold"
+            @click="rejectDialog = false" :disabled="submittingReject">
             Cancelar
           </v-btn>
-          <v-btn variant="flat" color="error" size="small" class="text-none font-weight-bold text-white" :loading="submittingReject" @click="confirmReject">
+          <v-btn variant="flat" color="error" size="small" class="text-none font-weight-bold text-white"
+            :loading="submittingReject" @click="confirmReject">
             Confirmar Rechazo
           </v-btn>
         </div>
@@ -682,11 +608,19 @@
 
 <script>
 import api from '@/services/api';
+import { useAuthStore } from '@/store/auth';
+import { mapState } from 'pinia';
 
 export default {
   name: 'DossierReviewComponent',
   data() {
     return {
+      processingTestId: null,
+      psychometricCatalog: [],
+      loadingPsychometricCatalog: false,
+      psychometricCatalogLoaded: false,
+      psychometricCatalogError: false,
+      uploadingPsychometricId: null,
       dossiers: [],
       loading: false,
       search: '',
@@ -710,7 +644,6 @@ export default {
       targetItem: null,
       rejectType: 'doc',
       submittingReject: false,
-      processingTestId: null,
 
       officialDocSlots: [
         { type: 'birth_certificate', title: 'Acta de Nacimiento' },
@@ -738,7 +671,38 @@ export default {
   mounted() {
     this.fetchDossiers();
   },
+  computed: {
+    ...mapState(useAuthStore, ['isAdmin']),
 
+    displayPsychometrics() {
+      const uploaded = this.getPsychometrics(this.selectedItem);
+
+      if (!this.isAdmin || !this.psychometricCatalogLoaded) {
+        return uploaded;
+      }
+
+      const catalog = this.psychometricCatalog.map((test) => {
+        const record = uploaded.find(
+          (item) => item.psychometric_test_id === test.test_id
+        );
+
+        return {
+          ...test,
+          ...record,
+          catalogId: test.test_id,
+        };
+      });
+
+      const inactive = uploaded.filter(
+        (record) =>
+          !this.psychometricCatalog.some(
+            (test) => test.test_id === record.psychometric_test_id
+          )
+      );
+
+      return [...catalog, ...inactive];
+    },
+  },
   methods: {
     notify(text, color = 'success') {
       this.snackbar.text = text;
@@ -821,6 +785,103 @@ export default {
     openReview(item) {
       this.selectedItem = item;
       this.reviewDialog = true;
+
+      this.psychometricCatalog = [];
+      this.psychometricCatalogLoaded = false;
+      this.psychometricCatalogError = false;
+
+      if (this.isAdmin) {
+        this.fetchPsychometricCatalog(item.id);
+      }
+    },
+
+    async fetchPsychometricCatalog(examineeId) {
+      this.loadingPsychometricCatalog = true;
+      this.psychometricCatalogError = false;
+
+      try {
+        const res = await api.get(
+          `/admin/examinees/${examineeId}/psychometric-tests`
+        );
+
+        if (this.selectedItem?.id === examineeId) {
+          this.psychometricCatalog = res.data.data || [];
+          this.psychometricCatalogLoaded = true;
+        }
+      } catch (e) {
+        if (this.selectedItem?.id === examineeId) {
+          this.psychometricCatalogError = true;
+
+          this.notify(
+            e.response?.data?.message || 'Error al cargar el catálogo de pruebas.',
+            'error'
+          );
+        }
+      } finally {
+        if (this.selectedItem?.id === examineeId) {
+          this.loadingPsychometricCatalog = false;
+        }
+      }
+    },
+
+    async uploadPsychometricTest(event, test) {
+      const file = event.target.files?.[0];
+      event.target.value = '';
+
+      if (
+        !file ||
+        !this.selectedItem ||
+        !test.catalogId ||
+        this.uploadingPsychometricId
+      ) {
+        return;
+      }
+
+      if (
+        test.id &&
+        !window.confirm(
+          '¿Deseas reemplazar el archivo? La prueba volverá a quedar pendiente de revisión.'
+        )
+      ) {
+        return;
+      }
+
+      const examineeId = this.selectedItem.id;
+      const testId = test.catalogId;
+
+      const formData = new FormData();
+      formData.append('file', file);
+
+      this.uploadingPsychometricId = testId;
+
+      try {
+        const res = await api.post(
+          `/admin/examinees/${examineeId}/psychometric-tests/${testId}/upload`,
+          formData,
+          {
+            headers: {
+              'Content-Type': 'multipart/form-data',
+            },
+          }
+        );
+
+        this.notify(
+          res.data?.message || 'Prueba enviada a revisión exitosamente.'
+        );
+
+        await this.fetchDossiers();
+
+        if (this.selectedItem?.id === examineeId) {
+          await this.fetchPsychometricCatalog(examineeId);
+        }
+      } catch (e) {
+        this.notify(
+          e.response?.data?.message || 'Error al subir la prueba psicométrica.',
+          'error'
+        );
+      } finally {
+        this.uploadingPsychometricId = null;
+      }
     },
 
     getDocument(type) {
@@ -878,6 +939,15 @@ export default {
       return false;
     },
 
+    isWord(doc) {
+      const name = doc?.original_name || doc?.file_path || '';
+
+      return (
+        /\.docx?$/i.test(name) ||
+        /msword|wordprocessingml/i.test(doc?.mime_type || '')
+      );
+    },
+    
     openFile(url) {
       if (url) {
         window.open(url, '_blank');
@@ -1042,7 +1112,15 @@ export default {
   cursor: pointer;
 }
 
-.gap-1 { gap: 4px; }
-.gap-2 { gap: 8px; }
-.gap-3 { gap: 12px; }
+.gap-1 {
+  gap: 4px;
+}
+
+.gap-2 {
+  gap: 8px;
+}
+
+.gap-3 {
+  gap: 12px;
+}
 </style>
